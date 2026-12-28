@@ -1,4 +1,10 @@
-places = {
+import json
+import os
+
+DATA_FILE = "sunrise_data.json"
+
+# 1. 기본 후보지 데이터
+default_places = {
     "1": {
         "name": "완주 모악산 (전주 근교 대표 명산)",
         "course": "구이 주차장 -> 대원사 -> 수왕사 -> 정상 -> 원점회귀 하산 (왕복 약 3시간 / 난이도 중)",
@@ -25,7 +31,22 @@ places = {
     }
 }
 
-participants = []
+# 2. [오늘 배운 핵심 1] 파일에서 기존 데이터 불러오기
+def load_data():
+    if os.path.exists(DATA_FILE):  # 저장된 파일이 있는지 먼저 확인!
+        with open(DATA_FILE, "r", encoding="utf-8") as f:
+            data = json.load(f)
+            return data["places"], data["participants"]
+    return default_places, []  # 파일이 없으면 처음 상태로 시작
+
+# 3. [오늘 배운 핵심 2] 변경된 데이터를 파일에 저장하기
+def save_data():
+    data = {"places": places, "participants": participants}
+    with open(DATA_FILE, "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False, indent=2)
+
+# 프로그램 시작 시 저장된 기록 불러오기
+places, participants = load_data()
 
 def show_places():
     print("\n================ [ 2027 전주 근교 해돋이 후보지 4선 ] ================")
@@ -46,7 +67,8 @@ def vote_and_join():
     if choice in places:
         places[choice]["votes"] += 1
         participants.append({"name": name, "choice": places[choice]["name"]})
-        print(f"\n[{name}]님 참여 등록 및 '{places[choice]['name']}' 투표 완료!")
+        save_data()  # 투표할 때마다 파일에 즉시 저장!
+        print(f"\n[{name}]님 참여 등록 및 '{places[choice]['name']}' 투표 저장 완료!")
     else:
         print("1번부터 4번 사이의 번호만 입력해 주세요.")
 
@@ -86,7 +108,7 @@ while True:
     elif menu == "3":
         show_summary()
     elif menu == "4":
-        print("2027년 새해 복 많이 받으세요! 프로그램을 종료합니다.")
+        print("2027년 새해 복 많이 받으세요! (모든 기록이 안전하게 저장되었습니다)")
         break
     else:
         print("올바른 번호(1~4)를 입력해 주세요.")
